@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.svg" alt="Bangla CosyVoice3 TTS Studio Logo" width="96" height="96" />
+</p>
+
 # Bangla CosyVoice3 TTS Studio
 
 A zero-shot **Bengali (Bangla) & multilingual voice-cloning Text-to-Speech (TTS)** studio powered by **[kawshikbuet17/bengali-cosyvoice3-tts](https://huggingface.co/kawshikbuet17/bengali-cosyvoice3-tts)** (`Fun-CosyVoice3-0.5B-2512`).

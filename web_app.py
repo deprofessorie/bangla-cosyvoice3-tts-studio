@@ -36,6 +36,7 @@ from local_tts_client import (
 
 BASE_DIR = Path(__file__).resolve().parent
 UI_HTML_PATH = BASE_DIR / "web_ui.html"
+LOGO_SVG_PATH = BASE_DIR / "logo.svg"
 OUTPUT_DIR = BASE_DIR / "outputs"
 SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.wav$")
 
@@ -167,6 +168,18 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(html)))
             self.end_headers()
             self.wfile.write(html)
+            return
+
+        if path == "/logo.svg":
+            if not LOGO_SVG_PATH.exists():
+                self.send_error(HTTPStatus.NOT_FOUND, "logo.svg not found")
+                return
+            svg = LOGO_SVG_PATH.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(svg)))
+            self.end_headers()
+            self.wfile.write(svg)
             return
 
         if path == "/api/health":

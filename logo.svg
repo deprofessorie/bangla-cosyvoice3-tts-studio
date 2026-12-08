@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#132238"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="20" y1="24" x2="108" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGrad)" stroke="#263248" stroke-width="3"/>
+  <circle cx="64" cy="64" r="44" stroke="url(#waveGrad)" stroke-opacity="0.2" stroke-width="2"/>
+  <rect x="28" y="54" width="8" height="20" rx="4" fill="url(#waveGrad)"/>
+  <rect x="42" y="40" width="8" height="48" rx="4" fill="url(#waveGrad)"/>
+  <rect x="56" y="28" width="8" height="72" rx="4" fill="url(#waveGrad)"/>
+  <rect x="70" y="38" width="8" height="52" rx="4" fill="url(#waveGrad)"/>
+  <rect x="84" y="48" width="8" height="32" rx="4" fill="url(#waveGrad)"/>
+  <circle cx="96" cy="34" r="6" fill="#10b981"/>
+</svg>
