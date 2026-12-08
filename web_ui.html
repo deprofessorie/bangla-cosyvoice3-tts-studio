@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bangla CosyVoice3 Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .conn-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; max-width: 620px; justify-content: flex-end; }
+    input, textarea, select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; font-size: 0.92rem; font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+    .conn-bar input { flex: 1; min-width: 240px; }
+    button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 14px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #06121e; border-color: var(--accent); }
+    button.primary:hover { filter: brightness(1.08); }
+    button.success { background: var(--accent-2); color: #041710; border-color: var(--accent-2); }
+    button.danger { background: transparent; color: var(--danger); border-color: #4c2128; }
+    button.danger:hover { background: #2a1216; border-color: var(--danger); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border);
+    }
+    .badge.ok { color: var(--accent-2); border-color: #164e3d; background: #0b2920; }
+    .badge.err { color: var(--muted); background: var(--bg); }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.02rem; display: flex; justify-content: space-between; align-items: center; }
+    .voice-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; }
+    .voice-item {
+      border: 1px solid var(--border); background: var(--panel-2); border-radius: 10px; padding: 10px 12px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .voice-item.active { border-color: var(--accent); background: #14263d; }
+    .voice-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .voice-name { font-weight: 600; font-size: 0.92rem; }
+    .voice-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .voice-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .voice-actions button { padding: 4px 9px; font-size: 0.78rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    .field textarea, .field input, .field select { width: 100%; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .presets button { padding: 4px 10px; font-size: 0.78rem; font-weight: 500; }
+    .progress-wrap {
+      margin-top: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; display: none;
+    }
+    .progress-bar-bg { height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s; }
+    audio { width: 100%; margin-top: 10px; }
+    .output-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Bangla CosyVoice3 Studio</h1>
+        <p>kawshikbuet17/bengali-cosyvoice3-tts &bull; Demo Voices + Zero-Shot Voice Cloning</p>
+      </div>
+      <div class="conn-bar">
+        <span id="statusBadge" class="badge err">Disconnected</span>
+        <input id="serverUrl" type="url" placeholder="https://xxxx.trycloudflare.com" />
+        <button id="connectBtn" class="primary">Connect</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>
+            <span>Voices (Demo &amp; Cloned)</span>
+            <button id="refreshVoicesBtn" style="padding:4px 10px;font-size:0.78rem;">Refresh</button>
+          </h2>
+          <div id="voiceList" class="voice-list">
+            <div class="muted">Connect to your Kaggle server URL to load demo &amp; cloned voices.</div>
+          </div>
+          <audio id="samplePlayer" controls style="display:none;"></audio>
+        </div>
+
+        <div class="card">
+          <h2>Clone a New Voice (1–30s)</h2>
+          <div class="field">
+            <label>Voice ID (letters, numbers, _ -)</label>
+            <input id="cloneId" type="text" placeholder="e.g. My_Bangla_Voice" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Gender</label>
+              <select id="cloneGender">
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Reference Audio (WAV/MP3/FLAC)</label>
+              <input id="cloneFile" type="file" accept="audio/*" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Description (optional)</label>
+            <input id="cloneDesc" type="text" placeholder="Clean studio mic recording" />
+          </div>
+          <button id="cloneBtn" class="success" style="width:100%;">Upload &amp; Register Voice</button>
+          <div id="cloneMsg" class="muted" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Synthesize Bengali / Multilingual Speech</h2>
+          <div class="field">
+            <label>Selected Voice: <strong id="selectedVoiceLabel">Bangla_Female_1</strong></label>
+            <textarea id="ttsText" rows="6" placeholder="এখানে আপনার বাংলা বা ইংরেজি টেক্সট লিখুন...">হ্যালো বন্ধুরা! আজকের ভিডিওতে আমরা এআই এবং বাংলা ভয়েস ক্লোনিং নিয়ে দারুণ কিছু শিখবো।</textarea>
+          </div>
+          <div class="field">
+            <label>Style / Emotion Instruction (optional)</label>
+            <input id="stylePrompt" type="text" placeholder="e.g. Speak warmly. Speak with a smile." />
+            <div class="presets">
+              <button type="button" onclick="setStyle('')">Default</button>
+              <button type="button" onclick="setStyle('Speak warmly. Speak with a smile.')">Warm &amp; Friendly</button>
+              <button type="button" onclick="setStyle('Speak clearly like a calm news anchor.')">News Anchor</button>
+              <button type="button" onclick="setStyle('Speak with excitement and energy.')">Excited</button>
+              <button type="button" onclick="setStyle('Speak softly and slowly like a storyteller.')">Storyteller</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Speed (0.5 – 2.0)</label>
+              <input id="speedInput" type="number" min="0.5" max="2.0" step="0.1" value="1.0" />
+            </div>
+            <div class="field">
+              <label>Seed (blank = random)</label>
+              <input id="seedInput" type="number" placeholder="42" />
+            </div>
+            <div class="field">
+              <label>Chunk Pause (ms)</label>
+              <input id="pauseInput" type="number" min="0" max="2000" step="50" value="250" />
+            </div>
+            <div class="field">
+              <label>Output Filename (optional)</label>
+              <input id="outName" type="text" placeholder="my_narration.wav" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button id="synthBtn" class="primary" style="flex:1;">Generate Speech</button>
+            <button id="cancelBtn" class="danger" style="display:none;">Cancel</button>
+          </div>
+
+          <div id="progressWrap" class="progress-wrap">
+            <div id="progressText" class="muted">Starting...</div>
+            <div class="progress-bar-bg"><div id="progressFill" class="progress-bar-fill"></div></div>
+          </div>
+          <audio id="mainPlayer" controls style="display:none;"></audio>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Saved Outputs (outputs/)</span>
+            <button id="refreshOutputsBtn" style="padding:4px 10px;font-size:0.78rem;">Refresh</button>
+          </h2>
+          <div id="outputsList" class="muted">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let selectedVoice = localStorage.getItem("cosy_selected_voice") || "Bangla_Female_1";
+    let activeJobId = null;
+    let pollTimer = null;
+
+    $("serverUrl").value = localStorage.getItem("cosy_server_url") || "";
+    $("selectedVoiceLabel").textContent = selectedVoice;
+
+    function setStyle(val) {
+      $("stylePrompt").value = val;
+    }
+
+    function getUrl() {
+      return $("serverUrl").value.trim();
+    }
+
+    async function connectServer() {
+      const url = getUrl();
+      if (!url) return alert("Paste your Kaggle trycloudflare.com URL first.");
+      localStorage.setItem("cosy_server_url", url);
+      $("statusBadge").textContent = "Connecting...";
+      $("statusBadge").className = "badge err";
+      try {
+        const res = await fetch(`/api/health?url=${encodeURIComponent(url)}`);
+        const json = await res.json();
+        if (res.ok && json.http_status === 200) {
+          $("statusBadge").textContent = `Connected (${json.data.voices_count || 0} voices)`;
+          $("statusBadge").className = "badge ok";
+          await loadVoices();
+        } else {
+          $("statusBadge").textContent = "Unreachable";
+        }
+      } catch (e) {
+        $("statusBadge").textContent = "Error";
+      }
+    }
+
+    async function loadVoices() {
+      const url = getUrl();
+      if (!url) return;
+      const res = await fetch(`/api/voices?url=${encodeURIComponent(url)}`);
+      const json = await res.json();
+      const voices = (json.data && json.data.voices) || [];
+      const list = $("voiceList");
+      if (!voices.length) {
+        list.innerHTML = '<div class="muted">No voices found.</div>';
+        return;
+      }
+      if (!voices.some((v) => v.id === selectedVoice)) {
+        selectedVoice = voices[0].id;
+        $("selectedVoiceLabel").textContent = selectedVoice;
+      }
+      list.innerHTML = "";
+      for (const v of voices) {
+        const div = document.createElement("div");
+        div.className = "voice-item" + (v.id === selectedVoice ? " active" : "");
+        div.onclick = () => {
+          selectedVoice = v.id;
+          localStorage.setItem("cosy_selected_voice", selectedVoice);
+          $("selectedVoiceLabel").textContent = selectedVoice;
+          document.querySelectorAll(".voice-item").forEach((el) => el.classList.remove("active"));
+          div.classList.add("active");
+        };
+        div.innerHTML = `
+          <div class="voice-top">
+            <span class="voice-name">${v.name || v.id}</span>
+            <span class="badge ${v.type === 'demo' ? 'ok' : ''}">${v.type || 'demo'} &bull; ${v.gender || ''}</span>
+          </div>
+          <div class="voice-meta">${v.description || ''} (${v.duration_s || '?'}s)</div>
+          <div class="voice-actions">
+            <button type="button" onclick="event.stopPropagation(); previewVoice('${v.id}')">Preview Sample</button>
+            ${v.type === 'cloned' ? `<button type="button" class="danger" onclick="event.stopPropagation(); deleteVoice('${v.id}')">Delete</button>` : ''}
+          </div>
+        `;
+        list.appendChild(div);
+      }
+    }
+
+    function previewVoice(voiceId) {
+      const url = getUrl();
+      const player = $("samplePlayer");
+      player.src = `/api/voice-sample?url=${encodeURIComponent(url)}&voice_id=${encodeURIComponent(voiceId)}&t=${Date.now()}`;
+      player.style.display = "block";
+      player.play();
+    }
+
+    async function deleteVoice(voiceId) {
+      if (!confirm(`Delete cloned voice "${voiceId}"?`)) return;
+      const res = await fetch("/api/delete-voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: getUrl(), voice_id: voiceId }),
+      });
+      if (res.ok) await loadVoices();
+    }
+
+    async function cloneVoice() {
+      const url = getUrl();
+      const voiceId = $("cloneId").value.trim();
+      const file = $("cloneFile").files[0];
+      if (!url) return alert("Connect to the server first.");
+      if (!voiceId) return alert("Enter a Voice ID.");
+      if (!file) return alert("Choose a reference audio file (1-30s).");
+
+      $("cloneBtn").disabled = true;
+      $("cloneMsg").textContent = "Uploading & registering voice...";
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 8192) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        }
+        const b64 = btoa(binary);
+        const res = await fetch("/api/clone-voice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            voice_id: voiceId,
+            display_name: voiceId,
+            gender: $("cloneGender").value,
+            description: $("cloneDesc").value.trim(),
+            filename: file.name,
+            audio_base64: b64,
+          }),
+        });
+        const json = await res.json();
+        if (res.ok && (json.http_status === 200 || json.http_status === 201)) {
+          $("cloneMsg").textContent = `Registered "${voiceId}" successfully!`;
+          selectedVoice = voiceId;
+          $("selectedVoiceLabel").textContent = selectedVoice;
+          await loadVoices();
+        } else {
+          $("cloneMsg").textContent = "Failed: " + JSON.stringify(json.data || json);
+        }
+      } catch (e) {
+        $("cloneMsg").textContent = "Error: " + e.message;
+      } finally {
+        $("cloneBtn").disabled = false;
+      }
+    }
+
+    async function startSynthesis() {
+      const url = getUrl();
+      const text = $("ttsText").value.trim();
+      if (!url) return alert("Connect to your Kaggle server URL first.");
+      if (!text) return alert("Enter text to synthesize.");
+
+      $("synthBtn").disabled = true;
+      $("cancelBtn").style.display = "inline-block";
+      $("progressWrap").style.display = "block";
+      $("progressText").textContent = "Submitting synthesis job...";
+      $("progressFill").style.width = "5%";
+
+      const res = await fetch("/api/synthesize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+          text,
+          voice: selectedVoice,
+          style_prompt: $("stylePrompt").value.trim(),
+          speed: parseFloat($("speedInput").value) || 1.0,
+          seed: $("seedInput").value.trim() ? parseInt($("seedInput").value.trim(), 10) : null,
+          pause_ms: parseInt($("pauseInput").value, 10) || 250,
+          filename: $("outName").value.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        $("progressText").textContent = "Error: " + (json.error || "Unknown");
+        $("synthBtn").disabled = false;
+        $("cancelBtn").style.display = "none";
+        return;
+      }
+      activeJobId = json.job_id;
+      pollTimer = setInterval(pollJob, 800);
+    }
+
+    async function pollJob() {
+      if (!activeJobId) return;
+      const res = await fetch(`/api/job?id=${encodeURIComponent(activeJobId)}`);
+      const job = await res.json();
+      $("progressText").textContent = job.message || job.status;
+      if (job.total_chunks > 0) {
+        const pct = Math.min(100, Math.round((job.current_chunk / job.total_chunks) * 100));
+        $("progressFill").style.width = `${pct}%`;
+      }
+      if (job.status === "done" || job.status === "error" || job.status === "cancelled") {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        $("synthBtn").disabled = false;
+        $("cancelBtn").style.display = "none";
+        if (job.status === "done") {
+          $("progressFill").style.width = "100%";
+          const player = $("mainPlayer");
+          player.src = `${job.audio_url}?t=${Date.now()}`;
+          player.style.display = "block";
+          player.play();
+          await loadOutputs();
+        }
+      }
+    }
+
+    async function cancelJob() {
+      if (!activeJobId) return;
+      await fetch("/api/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ job_id: activeJobId }),
+      });
+    }
+
+    async function loadOutputs() {
+      const res = await fetch("/api/outputs");
+      const json = await res.json();
+      const files = json.files || [];
+      const wrap = $("outputsList");
+      if (!files.length) {
+        wrap.innerHTML = '<div class="muted">No generated WAV files yet.</div>';
+        return;
+      }
+      wrap.innerHTML = "";
+      for (const f of files) {
+        const row = document.createElement("div");
+        row.className = "output-item";
+        row.innerHTML = `
+          <div>
+            <strong>${f.name}</strong>
+            <span class="muted">(${f.size_kb} KB)</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" onclick="playOutput('${f.url}')">Play</button>
+            <a href="${f.url}" download="${f.name}"><button type="button">Download</button></a>
+            <button type="button" class="danger" onclick="deleteOutput('${f.name}')">Delete</button>
+          </div>
+        `;
+        wrap.appendChild(row);
+      }
+    }
+
+    function playOutput(url) {
+      const player = $("mainPlayer");
+      player.src = `${url}?t=${Date.now()}`;
+      player.style.display = "block";
+      player.play();
+    }
+
+    async function deleteOutput(filename) {
+      await fetch("/api/delete-output", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename }),
+      });
+      await loadOutputs();
+    }
+
+    $("connectBtn").onclick = connectServer;
+    $("refreshVoicesBtn").onclick = loadVoices;
+    $("cloneBtn").onclick = cloneVoice;
+    $("synthBtn").onclick = startSynthesis;
+    $("cancelBtn").onclick = cancelJob;
+    $("refreshOutputsBtn").onclick = loadOutputs;
+
+    loadOutputs();
+    if ($("serverUrl").value) connectServer();
+  </script>
+</body>
+</html>
