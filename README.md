@@ -1,41 +1,170 @@
-# Bangla CosyVoice3 TTS Studio (Kaggle T4 + Local Web UI)
+# Bangla CosyVoice3 TTS Studio
 
-A self-contained Bengali / Bangla & multilingual zero-shot voice-cloning TTS server + local studio built around **[kawshikbuet17/bengali-cosyvoice3-tts](https://huggingface.co/kawshikbuet17/bengali-cosyvoice3-tts)** (`Fun-CosyVoice3-0.5B-2512`).
+A zero-shot **Bengali (Bangla) & multilingual voice-cloning Text-to-Speech (TTS)** studio powered by **[kawshikbuet17/bengali-cosyvoice3-tts](https://huggingface.co/kawshikbuet17/bengali-cosyvoice3-tts)** (`Fun-CosyVoice3-0.5B-2512`).
 
-## What's Included
-- **`kaggle_cosyvoice3_server.ipynb`** — Kaggle T4 notebook that installs `CosyVoice`, downloads `kawshikbuet17/bengali-cosyvoice3-tts`, loads **6 built-in demo voice models**, and exposes a FastAPI server over a Cloudflare Tunnel (`trycloudflare.com`).
-- **`web_app.py` + `web_ui.html` + `start_web_ui.bat`** — Zero-dependency local Python web studio (`http://127.0.0.1:7860`) to preview demo voices, clone custom voices (1–30s audio), add style/emotion instructions, and generate long Bengali scripts into 24 kHz WAVs.
-- **`local_tts_client.py`** — Zero-dependency CLI & Python client for scripting and batch synthesis.
+It pairs a **Kaggle GPU T4 server notebook** (exposed via Cloudflare Tunnel) with a **zero-dependency local Python Web Studio & CLI client** that runs out of the box on Windows, macOS, and Linux.
+
+---
+
+## Features
+
+- **High-Naturalness Bengali & Cross-Lingual TTS** — Uses `CosyVoice3` cross-lingual voice cloning (`inference_cross_lingual`) for natural Bangladeshi/Bengali prosody.
+- **6 Built-in Demo Voice Models** — Automatically downloaded and normalized to 16 kHz mono WAV when starting the Kaggle server.
+- **Zero-Shot Custom Voice Cloning** — Upload any 1–30 second reference clip (`.wav`, `.mp3`, `.flac`) from the Web UI or CLI to clone a new voice on the fly.
+- **Style & Emotion Control** — Guide speaking style using CosyVoice3 `<|endofprompt|>` instructions (e.g., *Speak warmly. Speak with a smile.*).
+- **Long-Script Chunking** — Automatically splits long Bengali/English scripts at natural boundaries (`।`, `.`, `!`, `?`, newlines) and stitches 24 kHz mono PCM into a clean `.wav` with smooth cosine edge fades.
+- **Zero Local Dependencies** — `web_app.py` and `local_tts_client.py` use only the Python standard library.
+
+---
+
+## Architecture
+
+```text
++-----------------------------------+        HTTPS (Cloudflare Tunnel)        +---------------------------------------+
+| Local Machine (Python stdlib)     | <-------------------------------------> | Kaggle Notebook (GPU T4 / T4 x2)      |
+|                                   |                                         |                                       |
+| - web_app.py (127.0.0.1:7860)     |   GET  /health                          | - /tmp/cosy_server.py (FastAPI)       |
+| - web_ui.html (Studio UI)         |   GET  /v1/voices                       | - kawshikbuet17/bengali-cosyvoice3-tts|
+| - local_tts_client.py (CLI/lib)   |   GET  /v1/voices/{id}/sample           | - /tmp/demo_voices/ (6 built-in)      |
+| - outputs/*.wav                   |   POST /v1/voices (clone audio)         | - /tmp/custom_voices/ (user cloned)   |
++-----------------------------------+   POST /v1/audio/speech (PCM/WAV)       +---------------------------------------+
+```
+
+---
+
+## Repository Structure
+
+| File | Purpose |
+| :--- | :--- |
+| `kaggle_cosyvoice3_server.ipynb` | 6-step Kaggle T4 notebook that installs `CosyVoice`, loads the model + 6 demo voices, and starts the FastAPI + Cloudflare Tunnel server. |
+| `web_app.py` | Local HTTP server (`127.0.0.1:7860`) proxying requests to Kaggle, running chunked synthesis jobs, and managing `outputs/*.wav`. |
+| `web_ui.html` | Single-page Studio UI for voice previewing, voice cloning, style presets, synthesis progress, and audio playback/download. |
+| `local_tts_client.py` | Reusable Python module and CLI tool for health checks, voice listing/cloning, and batch script synthesis. |
+| `start_web_ui.bat` | Windows one-click launcher for `web_app.py`. |
+
+---
 
 ## Built-in Demo Voice Models
-When Step 3 of the Kaggle notebook runs, it automatically prepares 6 ready-to-use 16 kHz demo voices:
-- `Bangla_Female_1` (Bangladeshi female)
-- `Bangla_Female_2` (Bangladeshi female 2)
-- `Bangla_Male_1` (Bangladeshi male)
-- `Bangla_Narrator` (Bangladeshi narration voice)
-- `Bangla_Storyteller` (Bangladeshi storyteller voice)
-- `Multilingual_Default` (CosyVoice cross-lingual prompt)
 
-## Quick Start
+Step 3 of `kaggle_cosyvoice3_server.ipynb` automatically fetches and resamples 6 ready-to-use 16 kHz mono reference voices:
+
+| Voice ID | Gender | Language | Description |
+| :--- | :--- | :--- | :--- |
+| `Bangla_Female_1` | Female | `bn` | Clear Bangladeshi female voice (BanglaBox demo) |
+| `Bangla_Female_2` | Female | `bn` | Soft Bangladeshi female voice (BanglaBox F162) |
+| `Bangla_Male_1` | Male | `bn` | Natural Bangladeshi male voice (BanglaBox demo) |
+| `Bangla_Narrator` | Neutral | `bn` | Balanced Bangladeshi narration voice (BanglaBox merged) |
+| `Bangla_Storyteller` | Male | `bn` | Expressive Bangladeshi storyteller voice (XTTS demo ref) |
+| `Multilingual_Default` | Female | `multi` | CosyVoice built-in cross-lingual reference prompt |
+
+---
+
+## Setup & Quick Start
 
 ### 1. Start the Kaggle Server
-1. Upload `kaggle_cosyvoice3_server.ipynb` to Kaggle.
-2. In **Notebook Options**, enable **Accelerator -> `GPU T4 x2`** (or `GPU T4`) and **Internet -> `On`**.
-3. Run **Step 1 -> Step 6**.
-4. Copy the `PUBLIC API URL` (`https://....trycloudflare.com`) printed in Step 6.
+1. Upload `kaggle_cosyvoice3_server.ipynb` to [Kaggle](https://www.kaggle.com/).
+2. In the right-hand **Notebook Options** panel:
+   - Set **Accelerator** to **`GPU T4 x2`** (or **`GPU T4`**).
+   - Set **Internet** to **`On`**.
+3. Run **Step 1** through **Step 6** in order:
+   - **Step 1:** Verifies GPU and disk space.
+   - **Step 2:** Installs `ffmpeg`/`sox`, clones `FunAudioLLM/CosyVoice`, and sets up `/tmp/cosy_venv`.
+   - **Step 3:** Downloads `kawshikbuet17/bengali-cosyvoice3-tts` and prepares the 6 demo voices.
+   - **Step 4:** Runs a quick Bengali synthesis smoke test and displays an audio player.
+   - **Step 5:** Downloads `cloudflared`.
+   - **Step 6:** Starts FastAPI + Cloudflare Tunnel and prints your **`PUBLIC API URL`** (`https://xxxx.trycloudflare.com`).
+4. Keep **Step 6** running while using the local studio or CLI.
 
 ### 2. Launch the Local Web Studio
-Double-click `start_web_ui.bat` (or run `python web_app.py`), paste your `PUBLIC API URL`, and click **Connect**.
+- **Windows:** Double-click `start_web_ui.bat` (or run `python web_app.py`).
+- **macOS / Linux:** Run `python3 web_app.py`.
 
-### 3. CLI Usage (`local_tts_client.py`)
+Your browser will open `http://127.0.0.1:7860`:
+1. Paste the **`PUBLIC API URL`** from Kaggle Step 6 and click **Connect**.
+2. Click **Preview Sample** on any demo voice to hear it, or upload a 1–30s clip under **Clone a New Voice**.
+3. Enter your Bengali/English text, optionally pick a **Style / Emotion** preset, and click **Generate Speech**.
+4. Generated files are saved in `outputs/` and can be played or downloaded from the UI.
+
+---
+
+## CLI Reference (`local_tts_client.py`)
+
+Requires Python 3.10+ (stdlib only).
+
 ```bash
-# Check server health & list demo voices
+# 1. Check server health
 python local_tts_client.py --url https://xxxx.trycloudflare.com --health
+
+# 2. List all demo & cloned voices
 python local_tts_client.py --url https://xxxx.trycloudflare.com --list-voices
 
-# Register a custom cloned voice (1-30s WAV/MP3/FLAC)
-python local_tts_client.py --url https://xxxx.trycloudflare.com --clone-voice My_Voice --ref-audio sample.wav
+# 3. Clone a custom voice (1-30s WAV/MP3/FLAC)
+python local_tts_client.py \
+  --url https://xxxx.trycloudflare.com \
+  --clone-voice My_Voice \
+  --ref-audio path/to/sample.wav
 
-# Synthesize Bengali text
-python local_tts_client.py --url https://xxxx.trycloudflare.com --voice Bangla_Female_1 --text "হ্যালো বন্ধুরা, কেমন আছেন?" --out hello.wav
+# 4. Synthesize Bengali text from CLI
+python local_tts_client.py \
+  --url https://xxxx.trycloudflare.com \
+  --voice Bangla_Female_1 \
+  --style "Speak warmly. Speak with a smile." \
+  --speed 1.0 \
+  --seed 42 \
+  --text "হ্যালো বন্ধুরা! আজকের ভিডিওতে আমরা এআই নিয়ে শিখবো।" \
+  --out hello.wav
+
+# 5. Synthesize a long script from a UTF-8 text file
+python local_tts_client.py \
+  --url https://xxxx.trycloudflare.com \
+  --voice Bangla_Narrator \
+  --file script.txt \
+  --pause-ms 300 \
+  --out narration.wav
 ```
+
+---
+
+## Kaggle Server HTTP API
+
+The Kaggle FastAPI server exposes the following endpoints:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Returns `status`, `model`, `sample_rate` (`24000`), and `voices_count`. |
+| `GET` | `/v1/voices` | Lists all demo and custom cloned voices with metadata. |
+| `GET` | `/v1/voices/{voice_id}/sample` | Streams the 16 kHz reference `.wav` for a voice. |
+| `POST` | `/v1/voices` | Registers a custom cloned voice from `audio_base64` (1–30s, auto-resampled to 16 kHz mono). |
+| `DELETE` | `/v1/voices/{voice_id}` | Deletes a custom cloned voice (demo voices cannot be deleted). |
+| `POST` | `/v1/audio/speech` | Synthesizes speech. Accepts `input`, `voice`, `speed` (`0.5–2.0`), `seed`, `style_prompt`, and `response_format` (`pcm` or `wav`). |
+
+### Example `curl` Request
+
+```bash
+curl -X POST "https://xxxx.trycloudflare.com/v1/audio/speech" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": "আপনার অনুরোধটি প্রক্রিয়াধীন আছে।",
+    "voice": "Bangla_Female_1",
+    "style_prompt": "Speak warmly.",
+    "speed": 1.0,
+    "response_format": "wav"
+  }' --output output.wav
+```
+
+---
+
+## Tips & Troubleshooting
+
+- **Reference Audio Quality:** For best voice cloning, use a clean 5–15 second clip with minimal background noise and no music. Clips under 1s are rejected; clips over 30s are trimmed to 30s.
+- **Numbers & Abbreviations:** Like most Bengali TTS models, spelling out unusual numbers or English acronyms phonetically in Bangla improves pronunciation.
+- **Session Persistence on Kaggle:** `/tmp/custom_voices` lives in Kaggle's ephemeral `/tmp` storage. If the Kaggle session restarts, re-run Steps 1–6 and re-upload custom voice samples if needed.
+- **Cloudflare Tunnel URL Changes:** Each time Step 6 starts, Cloudflare assigns a new `trycloudflare.com` URL. Paste the new URL into the Studio header and click **Connect**.
+
+---
+
+## Attribution & License
+
+- **TTS Model:** [kawshikbuet17/bengali-cosyvoice3-tts](https://huggingface.co/kawshikbuet17/bengali-cosyvoice3-tts) (Apache-2.0), fine-tuned from [FunAudioLLM/Fun-CosyVoice3-0.5B-2512](https://github.com/FunAudioLLM/CosyVoice).
+- **Demo Reference Voices:** Sourced from [Banglabox/chatterbox-bangla-tts](https://huggingface.co/Banglabox/chatterbox-bangla-tts), [EMTIAZZ/bangladeshi-bangla-tts-xtts-v2](https://huggingface.co/EMTIAZZ/bangladeshi-bangla-tts-xtts-v2), and [FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice).
+- **Responsible Use:** Only clone voices when you have permission from the speaker. Do not use generated audio for impersonation or deceptive purposes.
