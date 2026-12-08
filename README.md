@@ -58,7 +58,7 @@ Step 3 of `kaggle_cosyvoice3_server.ipynb` automatically fetches and resamples 6
 | `Bangla_Female_2` | Female | `bn` | Soft Bangladeshi female voice (BanglaBox F162) |
 | `Bangla_Male_1` | Male | `bn` | Natural Bangladeshi male voice (BanglaBox demo) |
 | `Bangla_Narrator` | Neutral | `bn` | Balanced Bangladeshi narration voice (BanglaBox merged) |
-| `Bangla_Storyteller` | Male | `bn` | Expressive Bangladeshi storyteller voice (XTTS demo ref) |
+| `Multilingual_Expressive` | Male | `multi` | CosyVoice built-in cross-lingual expressive prompt |
 | `Multilingual_Default` | Female | `multi` | CosyVoice built-in cross-lingual reference prompt |
 
 ---
