@@ -13,8 +13,10 @@ import base64
 import json
 import math
 import re
+import socket
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 import wave
 from pathlib import Path
@@ -23,6 +25,44 @@ from typing import Iterator
 SAMPLE_RATE = 24000
 SAMPLE_WIDTH = 2  # int16 little-endian
 CHANNELS = 1
+
+_ORIG_GETADDRINFO = socket.getaddrinfo
+_DOH_CACHE: dict[str, str] = {}
+
+
+def _doh_resolve(host: str) -> str | None:
+    if host in _DOH_CACHE:
+        return _DOH_CACHE[host]
+    for doh_url in (
+        f"https://1.1.1.1/dns-query?name={urllib.parse.quote(host)}&type=A",
+        f"https://8.8.8.8/resolve?name={urllib.parse.quote(host)}&type=A",
+    ):
+        try:
+            req = urllib.request.Request(doh_url, headers={"Accept": "application/dns-json"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for ans in data.get("Answer", []):
+                if ans.get("type") == 1 and ans.get("data"):
+                    ip = ans["data"]
+                    _DOH_CACHE[host] = ip
+                    return ip
+        except Exception:
+            continue
+    return None
+
+
+def _getaddrinfo_with_doh(host, port, family=0, type=0, proto=0, flags=0):
+    try:
+        return _ORIG_GETADDRINFO(host, port, family, type, proto, flags)
+    except socket.gaierror:
+        if isinstance(host, str) and host not in ("127.0.0.1", "localhost"):
+            ip = _doh_resolve(host)
+            if ip:
+                return _ORIG_GETADDRINFO(ip, port, socket.AF_INET, type, proto, flags)
+        raise
+
+
+socket.getaddrinfo = _getaddrinfo_with_doh
 
 
 def _normalize_base_url(url: str) -> str:
