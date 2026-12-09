@@ -4,9 +4,11 @@
 
 # Bangla CosyVoice3 TTS Studio
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/deprofessorie/bangla-cosyvoice3-tts-studio/blob/main/colab_cosyvoice3_server.ipynb)
+
 A zero-shot **Bengali (Bangla) & multilingual voice-cloning Text-to-Speech (TTS)** studio powered by **[kawshikbuet17/bengali-cosyvoice3-tts](https://huggingface.co/kawshikbuet17/bengali-cosyvoice3-tts)** (`Fun-CosyVoice3-0.5B-2512`).
 
-It pairs a **Kaggle GPU T4 server notebook** (exposed via Cloudflare Tunnel) with a **zero-dependency local Python Web Studio & CLI client** that runs out of the box on Windows, macOS, and Linux.
+It pairs a **Google Colab or Kaggle GPU server notebook** (exposed via Cloudflare Tunnel) with a **zero-dependency local Python Web Studio & CLI client** that runs out of the box on Windows, macOS, and Linux.
 
 ---
 
@@ -40,7 +42,8 @@ It pairs a **Kaggle GPU T4 server notebook** (exposed via Cloudflare Tunnel) wit
 
 | File | Purpose |
 | :--- | :--- |
-| `kaggle_cosyvoice3_server.ipynb` | 6-step Kaggle T4 notebook that installs `CosyVoice`, loads the model + 6 demo voices, and starts the FastAPI + Cloudflare Tunnel server. |
+| `colab_cosyvoice3_server.ipynb` | 6-step Google Colab GPU notebook (`T4` / `L4` / `A100`) that installs `CosyVoice`, loads the model + 6 demo voices, and starts the FastAPI + Cloudflare Tunnel server. |
+| `kaggle_cosyvoice3_server.ipynb` | 6-step Kaggle T4 notebook with the same FastAPI + Cloudflare Tunnel server. |
 | `web_app.py` | Local HTTP server (`127.0.0.1:7860`) proxying requests to Kaggle, running chunked synthesis jobs, and managing `outputs/*.wav`. |
 | `web_ui.html` | Single-page Studio UI for voice previewing, voice cloning, style presets, synthesis progress, and audio playback/download. |
 | `local_tts_client.py` | Reusable Python module and CLI tool for health checks, voice listing/cloning, and batch script synthesis. |
@@ -65,7 +68,15 @@ Step 3 of `kaggle_cosyvoice3_server.ipynb` automatically fetches and resamples 6
 
 ## Setup & Quick Start
 
-### 1. Start the Kaggle Server
+### 1. Start the Cloud GPU Server (Google Colab or Kaggle)
+
+#### Option A: Google Colab (1-Click — Recommended)
+1. Click **[Open in Colab](https://colab.research.google.com/github/deprofessorie/bangla-cosyvoice3-tts-studio/blob/main/colab_cosyvoice3_server.ipynb)** (or upload `colab_cosyvoice3_server.ipynb` to [Google Colab](https://colab.research.google.com/)).
+2. Go to **Runtime -> Change runtime type** and select **T4 GPU** (or **L4** / **A100** on Colab Pro).
+3. Run **Step 1** through **Step 6** in order (or click **Runtime -> Run all**).
+4. Copy the **`PUBLIC API URL`** (`https://xxxx.trycloudflare.com`) printed in **Step 6** and keep the cell running.
+
+#### Option B: Kaggle Notebook
 1. Upload `kaggle_cosyvoice3_server.ipynb` to [Kaggle](https://www.kaggle.com/).
 2. In the right-hand **Notebook Options** panel:
    - Set **Accelerator** to **`GPU T4 x2`** (or **`GPU T4`**).
