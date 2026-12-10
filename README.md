@@ -15,7 +15,8 @@ It pairs a **Google Colab or Kaggle GPU server notebook** (exposed via Cloudflar
 ## Features
 
 - **High-Naturalness Bengali & Cross-Lingual TTS** — Uses `CosyVoice3` cross-lingual voice cloning (`inference_cross_lingual`) for natural Bangladeshi/Bengali prosody.
-- **6 Built-in Demo Voice Models** — Automatically downloaded and normalized to 16 kHz mono WAV when starting the Kaggle server.
+- **11 Built-in Demo Voice Models** — Automatically downloaded and normalized to 16 kHz mono WAV from ungated Hugging Face Bangla TTS repos.
+- **Bangla + English Code-Mix Normalizer** — Separates glued Bengali/Latin tokens, expands common acronyms (`AI`, `API`, `GPU`, etc.), and buffers English words inside Bengali sentences so they are pronounced instead of skipped.
 - **Zero-Shot Custom Voice Cloning** — Upload any 1–30 second reference clip (`.wav`, `.mp3`, `.flac`) from the Web UI or CLI to clone a new voice on the fly.
 - **Style & Emotion Control** — Guide speaking style using CosyVoice3 `<|endofprompt|>` instructions (e.g., *Speak warmly. Speak with a smile.*).
 - **Long-Script Chunking** — Automatically splits long Bengali/English scripts at natural boundaries (`।`, `.`, `!`, `?`, newlines) and stitches 24 kHz mono PCM into a clean `.wav` with smooth cosine edge fades.
@@ -53,15 +54,20 @@ It pairs a **Google Colab or Kaggle GPU server notebook** (exposed via Cloudflar
 
 ## Built-in Demo Voice Models
 
-Step 3 of `kaggle_cosyvoice3_server.ipynb` automatically fetches and resamples 6 ready-to-use 16 kHz mono reference voices:
+Step 3 automatically fetches and resamples **11 ready-to-use 16 kHz mono reference voices** from public Hugging Face repositories:
 
 | Voice ID | Gender | Language | Description |
 | :--- | :--- | :--- | :--- |
-| `Bangla_Female_1` | Female | `bn` | Clear Bangladeshi female voice (BanglaBox demo) |
+| `Bangla_Female_1` | Female | `bn` | Clear Bangladeshi female voice (BanglaBox) |
 | `Bangla_Female_2` | Female | `bn` | Soft Bangladeshi female voice (BanglaBox F162) |
-| `Bangla_Male_1` | Male | `bn` | Natural Bangladeshi male voice (BanglaBox demo) |
+| `Bangla_Female_3` | Female | `bn` | Natural Bengali female voice 1 (Indic-TTS) |
+| `Bangla_Female_4` | Female | `bn` | Natural Bengali female voice 2 (Indic-TTS) |
+| `Bangla_Male_1` | Male | `bn` | Natural Bangladeshi male voice (BanglaBox) |
+| `Bangla_Male_2` | Male | `bn` | Natural Bengali male voice 1 (Indic-TTS) |
+| `Bangla_Male_3` | Male | `bn` | Natural Bengali male voice 2 (Indic-TTS) |
+| `Bangla_Rakib` | Male | `bn` | Natural Bangladeshi male voice (BanglaTTS Rakib) |
+| `Bangla_Storyteller` | Male | `bn` | Expressive Bangladeshi storyteller voice (XTTS ref) |
 | `Bangla_Narrator` | Neutral | `bn` | Balanced Bangladeshi narration voice (BanglaBox merged) |
-| `Multilingual_Expressive` | Male | `multi` | CosyVoice built-in cross-lingual expressive prompt |
 | `Multilingual_Default` | Female | `multi` | CosyVoice built-in cross-lingual reference prompt |
 
 ---
