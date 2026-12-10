@@ -73,8 +73,9 @@ Step 3 of `kaggle_cosyvoice3_server.ipynb` automatically fetches and resamples 6
 #### Option A: Google Colab (1-Click — Recommended)
 1. Click **[Open in Colab](https://colab.research.google.com/github/deprofessorie/bangla-cosyvoice3-tts-studio/blob/main/colab_cosyvoice3_server.ipynb)** (or upload `colab_cosyvoice3_server.ipynb` to [Google Colab](https://colab.research.google.com/)).
 2. Go to **Runtime -> Change runtime type** and select **T4 GPU** (or **L4** / **A100** on Colab Pro).
-3. Run **Step 1** through **Step 6** in order (or click **Runtime -> Run all**).
-4. Copy the **`PUBLIC API URL`** (`https://xxxx.trycloudflare.com`) printed in **Step 6** and keep the cell running.
+3. **First run:** Run **Step 1** through **Step 5b** (saves the model, demo voices, and `cosy_venv.tar` to Google Drive once), then run **Step 6**.
+4. **Every future session:** Connect GPU and run **ONLY Step 6** — it automatically restores from Google Drive (`MyDrive/Bangla_CosyVoice3_Cache`) in ~30 seconds and starts the server + tunnel.
+5. Copy the **`PUBLIC API URL`** printed in **Step 6** and keep the cell running.
 
 #### Option B: Kaggle Notebook
 1. Upload `kaggle_cosyvoice3_server.ipynb` to [Kaggle](https://www.kaggle.com/).
