@@ -107,6 +107,17 @@ Your browser will open `http://127.0.0.1:7860`:
 3. Enter your Bengali/English text, optionally pick a **Style / Emotion** preset, and click **Generate Speech**.
 4. Generated files are saved in `outputs/` and can be played or downloaded from the UI.
 
+### 3. Run on Android (Wi-Fi or Standalone Termux)
+- **Over Local Wi-Fi:** Run `python web_app.py --host 0.0.0.0 --port 7860` on your PC, then open `http://<YOUR_PC_IP>:7860` in Chrome on Android.
+- **Standalone on Android (Termux):**
+  ```bash
+  pkg update && pkg install -y python git
+  git clone https://github.com/deprofessorie/bangla-cosyvoice3-tts-studio.git
+  cd bangla-cosyvoice3-tts-studio
+  python web_app.py --no-browser
+  ```
+  Then open `http://127.0.0.1:7860` in your phone's browser.
+
 ---
 
 ## CLI Reference (`local_tts_client.py`)
@@ -147,18 +158,18 @@ python local_tts_client.py \
 
 ---
 
-## Kaggle Server HTTP API
+## Cloud Server HTTP API
 
-The Kaggle FastAPI server exposes the following endpoints:
+The Colab/Kaggle FastAPI server exposes the following endpoints:
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/health` | Returns `status`, `model`, `sample_rate` (`24000`), and `voices_count`. |
-| `GET` | `/v1/voices` | Lists all demo and custom cloned voices with metadata. |
+| `GET` | `/v1/voices` | Lists all 11 demo and custom cloned voices with metadata. |
 | `GET` | `/v1/voices/{voice_id}/sample` | Streams the 16 kHz reference `.wav` for a voice. |
 | `POST` | `/v1/voices` | Registers a custom cloned voice from `audio_base64` (1–30s, auto-resampled to 16 kHz mono). |
 | `DELETE` | `/v1/voices/{voice_id}` | Deletes a custom cloned voice (demo voices cannot be deleted). |
-| `POST` | `/v1/audio/speech` | Synthesizes speech. Accepts `input`, `voice`, `speed` (`0.5–2.0`), `seed`, `style_prompt`, and `response_format` (`pcm` or `wav`). |
+| `POST` | `/v1/audio/speech` | Synthesizes speech. Accepts `input`, `voice`, `speed` (`0.5–2.0`), `seed`, `style_prompt`, `normalize_mixed` (default `true`), and `response_format` (`pcm` or `wav`). |
 
 ### Example `curl` Request
 
@@ -179,14 +190,14 @@ curl -X POST "https://xxxx.trycloudflare.com/v1/audio/speech" \
 ## Tips & Troubleshooting
 
 - **Reference Audio Quality:** For best voice cloning, use a clean 5–15 second clip with minimal background noise and no music. Clips under 1s are rejected; clips over 30s are trimmed to 30s.
-- **Numbers & Abbreviations:** Like most Bengali TTS models, spelling out unusual numbers or English acronyms phonetically in Bangla improves pronunciation.
-- **Session Persistence on Kaggle:** `/tmp/custom_voices` lives in Kaggle's ephemeral `/tmp` storage. If the Kaggle session restarts, re-run Steps 1–6 and re-upload custom voice samples if needed.
-- **Cloudflare Tunnel URL Changes:** Each time Step 6 starts, Cloudflare assigns a new `trycloudflare.com` URL. Paste the new URL into the Studio header and click **Connect**.
+- **Bangla + English Mixed Text:** `normalize_mixed` (enabled by default) separates glued Bangla/Latin tokens, expands common acronyms (`AI`, `API`, `TTS`, `GPU`, etc.), and buffers English words so they are articulated instead of skipped.
+- **Google Drive Quick Resume (Colab):** Run **Step 5b** once to cache the model, 11 demo voices, custom cloned voices, and `cosy_venv.tar` to `MyDrive/Bangla_CosyVoice3_Cache`. Future Colab sessions only need **Step 6**.
+- **Tunnel & DNS Resilience:** Step 6 automatically falls back to **`bore.pub`** (`http://bore.pub:<port>`) if Cloudflare Quick Tunnel returns `429`, and `local_tts_client.py` includes a **DNS-over-HTTPS (`1.1.1.1` / `8.8.8.8`)** fallback for `.trycloudflare.com` subdomains.
 
 ---
 
 ## Attribution & License
 
 - **TTS Model:** [kawshikbuet17/bengali-cosyvoice3-tts](https://huggingface.co/kawshikbuet17/bengali-cosyvoice3-tts) (Apache-2.0), fine-tuned from [FunAudioLLM/Fun-CosyVoice3-0.5B-2512](https://github.com/FunAudioLLM/CosyVoice).
-- **Demo Reference Voices:** Sourced from [Banglabox/chatterbox-bangla-tts](https://huggingface.co/Banglabox/chatterbox-bangla-tts), [EMTIAZZ/bangladeshi-bangla-tts-xtts-v2](https://huggingface.co/EMTIAZZ/bangladeshi-bangla-tts-xtts-v2), and [FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice).
+- **Demo Reference Voices:** Sourced from [Banglabox/chatterbox-bangla-tts](https://huggingface.co/Banglabox/chatterbox-bangla-tts), [sulabhkatiyar/indic-tiny-tts-bengali](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali), [demoqqq/banglatts-rakib-advance](https://huggingface.co/demoqqq/banglatts-rakib-advance), [EMTIAZZ/bangladeshi-bangla-tts-xtts-v2-checkpoints](https://huggingface.co/EMTIAZZ/bangladeshi-bangla-tts-xtts-v2-checkpoints), and [FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice).
 - **Responsible Use:** Only clone voices when you have permission from the speaker. Do not use generated audio for impersonation or deceptive purposes.
